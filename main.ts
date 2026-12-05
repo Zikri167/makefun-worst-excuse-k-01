@@ -1,40 +1,33 @@
-// Entry writer for the make.fun bounty "The Worst Excuse for Replying k
-// to a Three-Paragraph Message". The whole program does one small job:
-// keep the excuse line below, sanity-check it, and save it where the
-// grader expects to find it.
+// Writer for the make.fun entry "The Worst Excuse for Replying k to a
+// Three-Paragraph Message". One job only: take the excuse line below,
+// check it against the bounty rules, and save it where the grader looks.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 
-// The excuse itself: read all three paragraphs in a parking lot, had a
-// small cry by the carts, and answered "k" because melting ice cream in
-// the trunk was on a tighter clock than any reply could be.
-const excuseLine: string =
-  "I read all three paragraphs in a grocery store parking lot, cried by the shopping carts, and sent k because the ice cream melting in my trunk had a stricter deadline than my feelings.";
+// The excuse: three paragraphs landed mid-MRI, under strict orders to
+// stay perfectly still — the reply obeyed, apart from one escaped letter.
+const line: string =
+  "Your message arrived during my MRI; the technician said 'stay perfectly still,' so my reply stayed perfectly still too — except one letter escaped: k.";
 
-// Guard rails from the bounty brief: the line must be between 1 and 280
-// characters long, must contain something besides blank space, and must
-// stay on a single line with no stray line breaks hiding inside it.
-function checkExcuse(text: string): void {
+// Bounty guard rails: the excuse must run 1-280 characters, stay on a
+// single line, and hold something more than blank space.
+function validate(text: string): void {
   if (text.length < 1 || text.length > 280) {
-    throw new Error(
-      `excuse runs ${text.length} characters; only 1-280 are allowed`,
-    );
+    throw new Error(`excuse is ${text.length} characters; the limit is 1-280`);
   }
   if (text.trim().length === 0) {
-    throw new Error("excuse is nothing but blank space, so it fails");
+    throw new Error("excuse is blank space only, which does not count");
   }
   if (text.includes("\n") || text.includes("\r")) {
-    throw new Error("excuse contains a line break; it must be one line");
+    throw new Error("excuse must stay on one line; a line break slipped in");
   }
 }
 
-checkExcuse(excuseLine);
+validate(line);
 
-// Make sure the output folder exists, then drop the excuse in as a
-// single line of plain text.
+// Create the output folder if it is missing, then save the line with a
+// trailing newline, the way a plain text entry is expected to end.
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", excuseLine + "\n", "utf8");
+writeFileSync("/output/entry.txt", line + "\n", "utf8");
 
-console.log(
-  `saved a ${excuseLine.length}-character excuse to /output/entry.txt`,
-);
+console.log(`wrote ${line.length} characters to /output/entry.txt`);
